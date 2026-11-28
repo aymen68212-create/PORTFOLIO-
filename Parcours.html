@@ -8,11 +8,18 @@
   <meta property="og:title" content="Parcours — Aymen Mrizel" />
   <meta property="og:description" content="Parcours académique d'Aymen Mrizel, étudiant en B.U.T. Réseaux & Télécommunications." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#040c15" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23040c15'/><text x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='15' fill='%2300d4ff'>AM</text></svg>" />
+  <meta name="theme-color" content="#FAFAF8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23FAFAF8'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='14' fill='%23B8952A'>AM</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* Harmonisation avec la palette du site (anciennes variables du thème sombre) */
+    :root{--cyan:var(--gold);--purple:var(--red);--blue:var(--green);--border-bright:var(--border-br);}
+    .tag.accent{background:var(--gold-pale);border-color:var(--gold-glow);color:var(--gold);}
+    .sae-hero h1{font-family:var(--font-serif);font-weight:600;letter-spacing:0;}
+  </style>
 </head>
 <body>
 
@@ -20,11 +27,11 @@
        NAV
   ══════════════════════════════════════════════════ -->
   <nav>
-    <a href="index.html" class="nav-logo">AM<span>.</span>portfolio</a>
+    <a href="index.html" class="nav-logo">Aymen<span>.</span></a>
     <ul class="nav-links">
       <li><a href="index.html#parcours" class="active">Parcours</a></li>
       <li><a href="index.html#competences">Compétences</a></li>
-      <li><a href="Projets.html">Projets</a></li>
+      <li><a href="index.html#projets">Projets</a></li>
       <li><a href="index.html#contact">Contact</a></li>
     </ul>
     <a href="Mon%20CV.pdf" class="nav-cv" target="_blank" rel="noopener noreferrer">↓ CV</a>
@@ -36,7 +43,7 @@
   <div class="mobile-menu">
     <a href="index.html">Accueil</a>
     <a href="index.html#competences">Compétences</a>
-    <a href="Projets.html">Projets</a>
+    <a href="index.html#projets">Projets</a>
     <a href="index.html#contact">Contact</a>
     <a href="Mon%20CV.pdf" target="_blank" rel="noopener noreferrer">↓ CV</a>
   </div>
@@ -71,8 +78,9 @@
           Cursus axé sur le déploiement et la sécurisation des infrastructures numériques. Formation structurée autour des SAÉ (Situations d'Apprentissage et d'Évaluation) — projets concrets qui couvrent réseaux, systèmes, programmation et cybersécurité.
         </div>
         <div class="timeline-tags">
-          <span class="tag accent">En cours — 1ère année</span>
-          <span class="tag">Objectif : Spé Cybersécurité</span>
+          <span class="tag accent">En cours — 2e année</span>
+          <span class="tag">Parcours Cybersécurité</span>
+          <span class="tag">Alternance (FA)</span>
         </div>
         <div class="timeline-details">
           <div class="timeline-details-title">Matières principales</div>
@@ -136,22 +144,22 @@
       <div class="project-detail reveal">
         <div class="project-detail-header">
           <div>
-            <div class="project-number" style="margin-bottom: 0.5rem;">ALTERNANCE 2025-2026</div>
-            <div class="project-detail-title">Réseaux &amp; Cybersécurité</div>
+            <div class="project-number" style="margin-bottom: 0.5rem;">ALTERNANCE — DEPUIS OCTOBRE 2026</div>
+            <div class="project-detail-title">Apprenti technicien informatique — Mairie de Kingersheim</div>
           </div>
-          <span class="tag accent">Disponible</span>
+          <span class="tag accent">En poste</span>
         </div>
         <p class="detail-desc">
-          Étudiant passionné par la cybersécurité, je souhaite m'orienter vers les métiers de la cybersécurité défensive (Blue Team, analyse SOC, sécurisation d'infrastructures) ou de la cybersécurité offensive (pentesting légal). Je cherche une alternance qui me permettra de mettre en pratique mes compétences réseau et système dans un environnement professionnel stimulant.
+          Je suis en alternance au service informatique de la Mairie de Kingersheim, en parcours Cybersécurité du BUT R&amp;T. À terme, je vise les métiers de la cybersécurité défensive (Blue Team, analyse SOC, sécurisation d'infrastructures), puis l'audit et le pentest légal.
         </p>
         <div class="project-detail-body">
           <div>
-            <div class="detail-section-title">Ce que j'apporte</div>
+            <div class="detail-section-title">Mes missions en alternance</div>
             <ul class="detail-list">
-              <li>Bases solides en réseau (VLAN, ACL, routage, EVE-NG)</li>
-              <li>Administration Linux Debian en environnement de prod</li>
-              <li>Capacité à scripter et automatiser (Python, PowerShell)</li>
-              <li>Rigueur, curiosité technique et envie d'apprendre</li>
+              <li>Dépannage matériel et support aux utilisateurs</li>
+              <li>Déploiement de PC et tablettes pour les élus</li>
+              <li>Schéma du réseau de la collectivité</li>
+              <li>Veille : hyperconvergence, PRA, Microsoft Intune</li>
             </ul>
           </div>
           <div>
@@ -180,7 +188,7 @@
     <div class="footer-logo">Aymen <span>Mrizel</span></div>
     <div class="footer-links">
       <a href="index.html">Accueil</a>
-      <a href="Projets.html">Projets</a>
+      <a href="index.html#projets">Projets</a>
       <a href="index.html#contact">Contact</a>
     </div>
     <div class="footer-copy">© 2026 — HTML5 &amp; CSS3</div>

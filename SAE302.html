@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAÉ 3.02 — Simulation Ambulance | Aymen Mrizel</title>
+  <meta name="description" content="Portfolio SAÉ 3.02 — Application communicante Python : simulation d'une ambulance et de feux tricolores pilotés par un serveur TCP, interface PyQt5, threads et MariaDB, déployée sur deux VM Debian." />
+  <meta name="theme-color" content="#FAFAF8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23FAFAF8'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='14' fill='%23B8952A'>AM</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .sae-hero{padding:calc(var(--nav-h) + 70px) 5vw 60px;position:relative;z-index:1;border-bottom:1px solid var(--border);background:var(--bg2);}
+    .sae-hero-inner{max-width:900px;}
+    .sae-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:0.62rem;color:var(--gold);background:var(--gold-pale);border:1px solid var(--gold-glow);padding:4px 12px;border-radius:4px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.4rem;}
+    .sae-badge::before{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;}
+    .sae-hero h1{font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.4rem);font-weight:600;line-height:1.08;margin-bottom:1rem;}
+    .sae-hero h1 em{font-style:italic;color:var(--gold);}
+    .sae-hero-desc{color:var(--text-muted);font-size:0.95rem;max-width:660px;line-height:1.75;margin-bottom:2rem;}
+    .sae-meta-grid{display:flex;flex-wrap:wrap;gap:2rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border);}
+    .sae-meta-item{display:flex;flex-direction:column;gap:4px;}
+    .sae-meta-label{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;}
+    .sae-meta-value{font-size:0.9rem;font-weight:600;color:var(--text);}
+    .sae-meta-value a{color:var(--gold);font-family:var(--font-mono);font-size:0.78rem;font-weight:400;text-decoration:underline;text-underline-offset:3px;}
+    .sae-section{padding:70px 5vw;position:relative;z-index:1;border-bottom:1px solid var(--border);}
+    .sae-section-inner{max-width:900px;}
+    .sae-section p.txt{font-size:0.9rem;color:var(--text-sub);line-height:1.8;margin-top:1rem;max-width:780px;}
+    .sae-section p.txt strong{color:var(--text);}
+    .sub-title{font-family:var(--font-mono);font-size:0.66rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.12em;margin:2.4rem 0 0.2rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border);}
+    .comp-head{display:flex;align-items:baseline;gap:0.8rem;flex-wrap:wrap;}
+    .comp-pill{font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:var(--gold-pale);border:1px solid var(--gold-glow);color:var(--gold);}
+    .comp-pill.green{background:var(--green-pale);border-color:rgba(26,92,42,0.25);color:var(--green);}
+    .comp-pill.red{background:var(--red-pale);border-color:rgba(139,26,26,0.25);color:var(--red);}
+    .comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.2rem;}
+    .comp-grid.one{grid-template-columns:1fr;}
+    @media(max-width:700px){.comp-grid{grid-template-columns:1fr;}}
+    .comp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;}
+    .comp-ac{font-family:var(--font-mono);font-size:0.6rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;}
+    .comp-title{font-family:var(--font-serif);font-size:1.08rem;font-style:italic;font-weight:600;color:var(--text);margin-bottom:0.7rem;line-height:1.35;}
+    .comp-title::before{content:'« ';color:var(--gold);}
+    .comp-title::after{content:' »';color:var(--gold);}
+    .comp-desc{font-size:0.8rem;color:var(--text-muted);line-height:1.7;}
+    .comp-desc strong{color:var(--text-sub);}
+    .reflexion-block{background:var(--bg3);border-left:3px solid var(--gold);padding:1.3rem 1.6rem;border-radius:0 var(--radius) var(--radius) 0;margin-top:1.2rem;}
+    .reflexion-block p{font-size:0.87rem;color:var(--text-sub);line-height:1.8;}
+    .reflexion-block p+p{margin-top:0.8rem;}
+    .reflexion-block strong{color:var(--text);}
+    .problems-list{display:flex;flex-direction:column;gap:0.9rem;margin-top:1.2rem;}
+    .problem-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.3rem;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;}
+    @media(max-width:560px){.problem-item{grid-template-columns:1fr;gap:0.5rem;}}
+    .problem-label{font-family:var(--font-mono);font-size:0.56rem;background:var(--red-pale);border:1px solid rgba(139,26,26,0.2);color:var(--red);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap;margin-top:2px;justify-self:start;}
+    .problem-content strong{display:block;font-size:0.86rem;color:var(--text);margin-bottom:4px;}
+    .problem-content p{font-size:0.8rem;color:var(--text-muted);line-height:1.65;}
+    .problem-content code,.comp-desc code,.txt code,.trace-list code,.reflexion-block code{font-family:var(--font-mono);font-size:0.86em;color:var(--red);background:var(--red-pale);padding:0 4px;border-radius:3px;}
+    .code-block{background:#1A1208;border-radius:var(--radius);padding:1.1rem 1.3rem;font-family:var(--font-mono);font-size:0.7rem;color:#E8E0CC;line-height:1.75;overflow-x:auto;margin-top:1rem;white-space:pre;}
+    .code-block .kw{color:#D4AF3A;} .code-block .st{color:#9FD3A8;} .code-block .cm{color:#8A7A55;font-style:italic;} .code-block .fn{color:#F0C9A0;}
+    .code-cap{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);margin-top:0.5rem;letter-spacing:0.04em;}
+    .code-cap a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
+    .img-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+    .img-card a{display:block;}
+    .img-card img{width:100%;height:auto;display:block;}
+    .img-card-cap{padding:9px 14px;font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);border-top:1px solid var(--border);letter-spacing:0.04em;line-height:1.6;}
+    .img-card-cap b{color:var(--gold);font-weight:700;}
+    .imgs-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem;}
+    @media(max-width:700px){.imgs-grid{grid-template-columns:1fr;}}
+    .trace-list{list-style:none;display:flex;flex-direction:column;gap:0.55rem;margin-top:1rem;}
+    .trace-list li{font-size:0.8rem;color:var(--text-sub);line-height:1.6;padding-left:1.1rem;position:relative;}
+    .trace-list li::before{content:'→';position:absolute;left:0;color:var(--gold);font-family:var(--font-mono);font-size:0.72rem;}
+    .trace-list a{color:var(--gold);font-family:var(--font-mono);font-size:0.74rem;text-decoration:underline;text-underline-offset:3px;}
+    .arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0.6rem;align-items:center;margin-top:1.4rem;}
+    @media(max-width:700px){.arch{grid-template-columns:1fr;}.arch-arrow{transform:rotate(90deg);justify-self:center;}}
+    .arch-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center;}
+    .arch-box .t{font-family:var(--font-mono);font-size:0.62rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem;}
+    .arch-box .d{font-size:0.76rem;color:var(--text-muted);line-height:1.55;}
+    .arch-arrow{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);text-align:center;line-height:1.4;}
+    .split-table{width:100%;border-collapse:collapse;margin-top:1.2rem;font-size:0.8rem;}
+    .split-table th{font-family:var(--font-mono);font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);text-align:left;padding:0.6rem 0.8rem;border-bottom:1px solid var(--border-br);}
+    .split-table td{padding:0.7rem 0.8rem;border-bottom:1px solid var(--border);color:var(--text-sub);line-height:1.55;vertical-align:top;}
+    .split-table td:first-child{font-weight:600;color:var(--text);width:38%;min-width:110px;}
+    .table-wrap{overflow-x:auto;}
+    .ia-box{background:var(--card);border:1px solid var(--border-br);border-radius:var(--radius-lg);padding:1.6rem 1.8rem;margin-top:1.4rem;position:relative;overflow:hidden;}
+    .ia-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--gold));}
+    .ia-box p{font-size:0.85rem;color:var(--text-sub);line-height:1.8;}
+    .ia-box p+p{margin-top:0.7rem;}
+    .english-box{background:var(--card);border:1px solid var(--border-br);border-radius:var(--radius-lg);padding:2rem;position:relative;overflow:hidden;margin-top:1.6rem;}
+    .english-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--green));}
+    .english-flag{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem;display:flex;align-items:center;gap:6px;}
+    .english-flag::before{content:'🇬🇧';font-size:0.9rem;}
+    .english-box p{font-size:0.88rem;color:var(--text-muted);line-height:1.85;}
+    .english-box p+p{margin-top:1rem;}
+    .toc{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.4rem;}
+    .toc a{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-sub);border:1px solid var(--border);background:var(--card);padding:5px 10px;border-radius:4px;letter-spacing:0.04em;transition:border-color .2s,color .2s;}
+    .toc a:hover{border-color:var(--gold);color:var(--gold);}
+    .sae-footer{padding:50px 5vw;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;z-index:1;background:var(--bg2);}
+    .sae-footer-copy{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">Aymen<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html#parcours">Parcours</a></li>
+      <li><a href="index.html#competences">Compétences</a></li>
+      <li><a href="index.html#projets" class="active">Projets</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a href="Mon%20CV.pdf" class="nav-cv" target="_blank" rel="noopener noreferrer">↓ CV</a>
+    <div class="hamburger" aria-label="Menu"><span></span><span></span><span></span></div>
+  </nav>
+  <div class="mobile-menu">
+    <a href="index.html">Accueil</a><a href="index.html#projets">Projets</a><a href="index.html#contact">Contact</a>
+    <a href="Mon%20CV.pdf" target="_blank" rel="noopener noreferrer">↓ Télécharger CV</a>
+  </div>
+
+  <!-- ══ HERO ══ -->
+  <div class="sae-hero">
+    <div class="sae-hero-inner">
+      <div class="breadcrumb"><a href="index.html">Accueil</a><span>/</span><a href="index.html#projets">Projets</a><span>/</span><span>SAÉ 3.02</span></div>
+      <div class="sae-badge">SAÉ 3.02 — Développer des applications communicantes</div>
+      <h1>Simulation d'ambulance<br /><em>&amp; feux connectés</em></h1>
+      <p class="sae-hero-desc">Une ambulance traverse le carrefour réel Avenue d'Alsace × Rue des Jardins, à Colmar. Elle envoie sa position à un serveur TCP, qui passe les feux au vert dès que l'onde de sa sirène les touche. Les événements sont enregistrés dans MariaDB. L'application est écrite en Python (PyQt5, sockets, threads) et déployée sur deux VM Debian.</p>
+      <div class="project-stack" style="margin-bottom:1.6rem;">
+        <span class="tag gold">Python 3</span><span class="tag gold">PyQt5</span><span class="tag">Sockets TCP</span><span class="tag">Threads</span><span class="tag">JSON</span><span class="tag green">MariaDB</span><span class="tag">Debian 13</span><span class="tag">Git / GitHub</span>
+      </div>
+      <div class="sae-meta-grid">
+        <div class="sae-meta-item"><span class="sae-meta-label">Compétences visées</span><span class="sae-meta-value">RT3 · RT1 · RT2 (niveau 2)</span></div>
+        <div class="sae-meta-item"><span class="sae-meta-label">Semestre</span><span class="sae-meta-value">S3 — 2026/2027 — Cyber (FA)</span></div>
+        <div class="sae-meta-item"><span class="sae-meta-label">Binôme « L'Acquisition »</span><span class="sae-meta-value">Aymen Mrizel · Adam Sebar</span></div>
+        <div class="sae-meta-item"><span class="sae-meta-label">Période</span><span class="sae-meta-value">Sept. – Nov. 2026</span></div>
+        <div class="sae-meta-item"><span class="sae-meta-label">Dépôt public</span><span class="sae-meta-value"><a href="https://github.com/aymen68212-create/SAE-3.02" target="_blank" rel="noopener noreferrer">github.com/aymen68212-create/SAE-3.02 ↗</a></span></div>
+      </div>
+      <div class="toc" role="navigation" aria-label="Sommaire">
+        <a href="#contexte">01 Contexte</a><a href="#rt3">02 RT3 — Programmer</a><a href="#rt1">03 RT1 — Équipe</a><a href="#rt2">04 RT2 — Cahier des charges</a><a href="#ia">05 Usage de l'IA</a><a href="#english">06 English</a><a href="#bilan">07 Bilan</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ 01 CONTEXTE ══ -->
+  <section class="sae-section" id="contexte">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 01 — Contexte de la compétence &amp; situation professionnelle</div>
+      <h2 class="section-title reveal">Le <em>projet</em></h2>
+      <p class="txt reveal"><strong>Problématique (notre cahier des charges).</strong> En ville, les conducteurs entendent les véhicules prioritaires au dernier moment, et les feux ne s'adaptent pas à leur passage. Nous avons simulé une ambulance qui vient chercher un blessé à l'IUT et repart. Sur son trajet, les feux du carrefour sont pilotés à distance par un serveur.</p>
+      <p class="txt reveal"><strong>Situation professionnelle.</strong> Le programme national du BUT R&amp;T décrit ainsi cette SAÉ : le professionnel R&amp;T « est amené à installer, adapter et développer des outils logiciels ». Il doit aussi documenter son code et argumenter ses choix. Je suis en alternance comme apprenti technicien informatique (parcours Cybersécurité) à la mairie de Kingersheim. Au quotidien, je déploie et dépanne des postes. Cette SAÉ m'a fait passer de l'autre côté : écrire une application client/serveur, puis la déployer à partir de sa seule documentation sur des machines Debian vierges, comme on installe un outil métier.</p>
+
+      <div class="arch reveal" aria-label="Architecture client-serveur">
+        <div class="arch-box"><div class="t">Client ambulance</div><div class="d">envoie sa position et ses ondes (JSON + <code style="font-family:var(--font-mono)">\n</code>)</div></div>
+        <div class="arch-arrow">TCP 5050<br />→</div>
+        <div class="arch-box"><div class="t">Serveur</div><div class="d">1 thread par client · règle des feux · enregistrement MariaDB</div></div>
+        <div class="arch-arrow">ordres « feu »<br />→</div>
+        <div class="arch-box"><div class="t">Client infrastructure</div><div class="d">reçoit les ordres et met à jour les feux de la carte PyQt5</div></div>
+      </div>
+
+      <div class="sub-title reveal">Ma part dans le binôme (vérifiable dans l'historique Git)</div>
+      <div class="table-wrap reveal">
+        <table class="split-table">
+          <thead><tr><th>Qui</th><th>Partie</th></tr></thead>
+          <tbody>
+            <tr><td>Aymen (moi)</td><td>Interface et rendu : découpage de la carte en <code>decor.py</code>, <code>vehicules.py</code> et <code>lit.py</code>, classes <code>Lit</code> et <code>Vehicule</code>, circulation (distance de sécurité, arrêt au feu rouge), <code>reinitialiser()</code> et bouton Rejouer, déclenchement des feux par l'onde, README, <code>requirements.txt</code> et mode « deux machines ». Rédaction des relevés hebdomadaires et de l'IAGraphie.</td></tr>
+            <tr><td>Adam</td><td>Serveur et données : trajets aller-retour, messages d'arrêt et d'embarquement, table <code>missions</code>, script de consultation, identifiants de la base en variables d'environnement, tests des trajets et des feux, Bilan du projet.</td></tr>
+            <tr><td>Ensemble</td><td>Cahier des charges, première version du serveur et des clients, révision du code avant l'oral, déploiement sur les VM le jour de la recette.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 02 RT3 ══ -->
+  <section class="sae-section" id="rt3">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 02 — Compétence principale</div>
+      <div class="comp-head reveal"><h2 class="section-title">Créer des outils et applications <em>informatiques pour les R&amp;T</em></h2></div>
+      <p class="txt reveal"><span class="comp-pill">RT3 — Programmer · Niveau 2 « Développer une application R&amp;T »</span></p>
+
+      <div class="sub-title reveal">Apprentissages critiques ciblés (cités du référentiel)</div>
+      <div class="comp-grid">
+        <div class="comp-card reveal">
+          <div class="comp-ac">AC23.02</div>
+          <div class="comp-title">Développer une application à partir d'un cahier des charges donné, pour le Web ou les périphériques mobiles</div>
+          <div class="comp-desc">Notre application est un client lourd PyQt5 et non une appli Web. Ce qui est travaillé ici, c'est de partir de <strong>notre cahier des charges</strong> (carte 2D, déplacement animé, sockets, threads, ondes, aller-retour) pour livrer une application complète. J'ai construit l'interface : décor dessiné une seule fois dans un <code>QPixmap</code>, animation par un <code>QTimer</code> toutes les 25 ms, véhicules qui respectent les feux, bouton Rejouer.</div>
+        </div>
+        <div class="comp-card reveal">
+          <div class="comp-ac">AC23.03</div>
+          <div class="comp-title">Utiliser un protocole réseau pour programmer une application client/serveur</div>
+          <div class="comp-desc">TCP sur le port 5050 avec des messages JSON terminés par <code>\n</code> (identification, position, onde, arrêt, feu…). J'ai modifié la logique du serveur pour que les feux passent au vert dès que l'onde la plus grande les touche, puis reviennent au repos 2 s après. J'ai aussi ajouté le mode deux machines : <code>SAE_ECOUTE=0.0.0.0</code> côté serveur et <code>SAE_HOTE=&lt;ip&gt;</code> côté client.</div>
+        </div>
+        <div class="comp-card reveal">
+          <div class="comp-ac">AC23.04</div>
+          <div class="comp-title">Installer, administrer un système de gestion de données</div>
+          <div class="comp-desc">Lors de mes tests à la maison, j'ai installé MariaDB sur la VM serveur, puis créé la base <code>sae302</code>, un utilisateur dédié et ses droits (<code>GRANT</code>). Les identifiants sont passés par des variables d'environnement. Le code d'accès à la base (<code>database.py</code>) a été écrit par Adam.</div>
+        </div>
+        <div class="comp-card reveal">
+          <div class="comp-ac">Ressources mobilisées</div>
+          <div class="comp-title">R3.08 Consolidation de la programmation · R3.09 Programmation événementielle · R3.10 Gestion d'un système de bases de données</div>
+          <div class="comp-desc">À la soutenance, j'ai tiré un exercice de R3.09 : ajouter un bouton « Réinitialiser » à un formulaire PyQt5 existant. J'ai écrit et expliqué les trois lignes du widget (création, position, <code>clicked.connect</code>). J'ai hésité sur la fin de la méthode, puis je l'ai corrigée moi-même à l'aide de la documentation fournie.</div>
+        </div>
+      </div>
+
+      <div class="sub-title reveal">Description réflexive</div>
+      <div class="reflexion-block reveal">
+        <p><strong>Ce que j'ai fait et comment.</strong> Au départ, la carte tenait dans un seul gros fichier. Je l'ai découpée en modules (décor, véhicules, lit du patient), puis j'ai ajouté les fonctionnalités une par une, chacune dans un petit commit lisible. J'ai testé chaque étape en relançant la simulation, puis sur deux VM Debian en accès par pont avant le rendu.</p>
+        <p><strong>Ce que j'ai vraiment appris, grâce à une question de l'oral.</strong> Le prof nous a demandé où étaient nos threads et s'ils étaient nécessaires pour les voitures. J'ai répondu de façon floue (« une tâche par classe »), alors que la réponse précise est dans notre code. Les voitures et l'ambulance sont animées par le <code>QTimer</code> de Qt, pas par des threads. Les threads existent parce que <code>accept()</code> et <code>recv()</code> sont <strong>bloquants</strong> : le serveur ouvre un thread par client, le client infrastructure écoute dans son propre thread, et la mission de l'ambulance tourne à part pour ne pas geler la fenêtre. Ces threads ne dessinent jamais : ils modifient des attributs, protégés par un <code>Lock</code>, que le timer relit. Je sais maintenant expliquer ce choix en une phrase, et c'est ce qui m'avait manqué à l'oral.</p>
+      </div>
+
+      <div class="problems-list">
+        <div class="problem-item reveal">
+          <span class="problem-label">Difficulté</span>
+          <div class="problem-content"><strong>Rejouer sans lancer deux missions en même temps</strong><p>Un double clic sur Rejouer pouvait lancer deux ambulances. Solution : un verrou pris en mode non bloquant (<code>acquire(blocking=False)</code>). Si une mission est déjà en cours, le clic est simplement ignoré. Le bouton reste grisé tant que la mission n'est pas terminée.</p></div>
+        </div>
+        <div class="problem-item reveal">
+          <span class="problem-label">Difficulté</span>
+          <div class="problem-content"><strong>Deux VM qui ne se voient pas</strong><p>En mode NAT, VirtualBox donne la même adresse (10.0.2.15) à chaque VM, et elles ne peuvent pas communiquer. Nous sommes passés en accès par pont : serveur en 192.168.1.41, client en 192.168.1.230, sur le même réseau local. Le serveur écoute sur <code>0.0.0.0</code> pour accepter les connexions venant d'une autre machine.</p></div>
+        </div>
+        <div class="problem-item reveal">
+          <span class="problem-label">Recette</span>
+          <div class="problem-content"><strong>Déployer le projet d'un autre groupe</strong><p>Nous avons déployé notre propre projet sans souci. Celui d'un autre groupe n'a pas démarré côté client, à cause d'une confusion de noms (majuscules et tiret bas). Leçon : sous Linux, la casse compte, et une documentation doit donner les noms exacts. Je le vérifie maintenant dans nos propres README.</p></div>
+        </div>
+      </div>
+
+      <div class="sub-title reveal">Traces et preuves vérifiables</div>
+      <div class="imgs-grid">
+        <div class="img-card reveal">
+          <a href="sae302-simulation-client.jpg" target="_blank" rel="noopener noreferrer"><img src="sae302-simulation-client.jpg" alt="Fenêtre PyQt5 de la simulation : carrefour Avenue d'Alsace et Rue des Jardins, feux et véhicules" loading="lazy" /></a>
+          <div class="img-card-cap"><b>Fig. 1</b> — Fenêtre de la simulation sur la VM client. Les feux de l'axe de l'ambulance sont au vert, les autres au rouge.</div>
+        </div>
+        <div class="img-card reveal">
+          <a href="sae302-client-terminal.jpg" target="_blank" rel="noopener noreferrer"><img src="sae302-client-terminal.jpg" alt="Terminal du client : installation des dépendances puis ordres feu reçus du serveur" loading="lazy" /></a>
+          <div class="img-card-cap"><b>Fig. 2</b> — VM client (utilisateur normal) : <code style="font-family:var(--font-mono)">pip install -r requirements.txt</code>, lancement avec <code style="font-family:var(--font-mono)">SAE_HOTE=192.168.1.41</code>, puis réception des ordres « feu » envoyés par le serveur.</div>
+        </div>
+        <div class="img-card reveal">
+          <a href="sae302-serveur-ip-mariadb.jpg" target="_blank" rel="noopener noreferrer"><img src="sae302-serveur-ip-mariadb.jpg" alt="VM serveur : installation de MariaDB, ip a et démarrage du serveur" loading="lazy" /></a>
+          <div class="img-card-cap"><b>Fig. 3</b> — VM serveur : activation de MariaDB, création de la base et de l'utilisateur, adresse 192.168.1.41 (accès par pont), puis <code style="font-family:var(--font-mono)">[DB] Connexion réussie</code>.</div>
+        </div>
+        <div class="img-card reveal">
+          <a href="sae302-serveur-ecoute.jpg" target="_blank" rel="noopener noreferrer"><img src="sae302-serveur-ecoute.jpg" alt="Serveur en écoute sur 0.0.0.0:5050 avec connexions du client 192.168.1.230 et changements de feux" loading="lazy" /></a>
+          <div class="img-card-cap"><b>Fig. 4</b> — Serveur en écoute sur <code style="font-family:var(--font-mono)">0.0.0.0:5050</code> : connexions du client 192.168.1.230, changements de feux, « ambulance arrêtée », « patient embarqué ».</div>
+        </div>
+        <div class="img-card reveal">
+          <a href="sae302-base-de-donnees.jpg" target="_blank" rel="noopener noreferrer"><img src="sae302-base-de-donnees.jpg" alt="Résultat du script de consultation : derniers événements de la table evenements" loading="lazy" /></a>
+          <div class="img-card-cap"><b>Fig. 5</b> — <code style="font-family:var(--font-mono)">python -m server.consulter</code> : derniers événements enregistrés en base (positions, ondes, feux) avec leur horodatage.</div>
+        </div>
+        <div class="img-card reveal">
+          <a href="sae302-depot-github.jpg" target="_blank" rel="noopener noreferrer"><img src="sae302-depot-github.jpg" alt="Page du dépôt GitHub public SAE-3.02" loading="lazy" /></a>
+          <div class="img-card-cap"><b>Fig. 6</b> — Dépôt public : code, tests, <code style="font-family:var(--font-mono)">requirements.txt</code>, README, Bilan_Projet.pdf et IAGraphie.pdf à la racine.</div>
+        </div>
+      </div>
+      <p class="code-cap reveal" style="margin-top:0.8rem;">Figures 1 à 5 : tests réalisés chez moi sur deux VM Debian en accès par pont (serveur 192.168.1.41, client 192.168.1.230).</p>
+
+      <div class="code-block reveal"><span class="kw">def</span> <span class="fn">demarrer_mission</span>(carte, infrastructure_prete, verrou_mission, remettre_a_zero):
+    <span class="st">"""Démarre une mission dans un nouveau thread si aucune n'est en cours.
+    ...
+    Returns:
+        True si la mission a démarré, False si une mission était déjà en cours.
+    """</span>
+    <span class="kw">if not</span> verrou_mission.acquire(blocking=<span class="kw">False</span>):
+        <span class="kw">return False</span>
+    <span class="kw">if</span> remettre_a_zero:
+        carte.reinitialiser()
+    thread_ambulance = threading.Thread(target=lancer_mission,
+                                        args=(carte, infrastructure_prete, verrou_mission), daemon=<span class="kw">True</span>)
+    thread_ambulance.start()
+    <span class="kw">return True</span></div>
+      <p class="code-cap reveal">Extrait de <code>main.py</code> : bouton Rejouer, thread de mission et verrou non bloquant. Commit <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8b123d500b9ebe7a5d89b6ddb2b6a6c286680b39" target="_blank" rel="noopener noreferrer">8b123d5</a>.</p>
+
+      <div class="code-block reveal"><span class="kw">class</span> <span class="fn">Vehicule</span>:
+    <span class="st">"""Véhicule qui suit un trajet à vitesse constante."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, trajet, couleur, id_feu=<span class="kw">None</span>, indice_ligne_arret=<span class="kw">None</span>):
+        <span class="st">"""Crée un véhicule immobile au début de son trajet."""</span>
+        self.trajet = trajet                        <span class="cm"># liste de points (x, y)</span>
+        self.indice = 0.0                           <span class="cm"># position sur le trajet</span>
+        self.couleur = couleur
+        self.id_feu = id_feu                        <span class="cm"># feu à respecter, ou None</span>
+        self.indice_ligne_arret = indice_ligne_arret
+        self.actif = <span class="kw">False</span>
+        self.visible = <span class="kw">True</span></div>
+      <p class="code-cap reveal">Extrait simplifié de <code>gui/circulation.py</code> (docstrings raccourcies, commentaires ajoutés pour la page) : classe <code>Vehicule</code>, sans thread, déplacée à chaque tick du <code>QTimer</code>. Commit <a href="https://github.com/aymen68212-create/SAE-3.02/commit/ecd9a654ead2ac73b8e4250ca5fdb5a979b69901" target="_blank" rel="noopener noreferrer">ecd9a65</a>.</p>
+
+      <ul class="trace-list reveal">
+        <li>Découpage de l'interface : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/50a0c34f8dc546ece8bf734a99198d24b5920d57" target="_blank" rel="noopener noreferrer">50a0c34</a> (décor) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8593a8ac306e656e8a9426e29a075b0eec93de97" target="_blank" rel="noopener noreferrer">8593a8a</a> (véhicules) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/40296229d8f2b7bbb54f83a8046258d73ee68d66" target="_blank" rel="noopener noreferrer">4029622</a> et <a href="https://github.com/aymen68212-create/SAE-3.02/commit/4ce6c58dd0500530d608fe52c84c11e94dcaef9c" target="_blank" rel="noopener noreferrer">4ce6c58</a> (lit du patient)</li>
+        <li>Circulation : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/b12af1d2114072b9e2edc0f05022e761c841feee" target="_blank" rel="noopener noreferrer">b12af1d</a> (distance de sécurité) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/f9cfaca976166906bea2f6be62ddf012c6d356a3" target="_blank" rel="noopener noreferrer">f9cfaca</a> (arrêt au feu rouge)</li>
+        <li>Logique réseau des feux (serveur et tests) : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/3e7200803f390e7ade458a30fcb1904dc72120a0" target="_blank" rel="noopener noreferrer">3e72008</a> · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/ff0e9bf28e4f608e59121666bda0dceb71d89c48" target="_blank" rel="noopener noreferrer">ff0e9bf</a> (onde et délai de 2 s)</li>
+        <li>Réinitialisation et rejeu : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/27ea52bde8c89b24e41e34d7577ae60ee9e297e4" target="_blank" rel="noopener noreferrer">27ea52b</a> · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8b123d500b9ebe7a5d89b6ddb2b6a6c286680b39" target="_blank" rel="noopener noreferrer">8b123d5</a></li>
+        <li>Documentation et déploiement : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/2bd77d38a586a543544ebaee8b7ad3f5c779cb21" target="_blank" rel="noopener noreferrer">2bd77d3</a> (requirements.txt) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/76dd83eee43af56d61f270b51b4624243e6aa27b" target="_blank" rel="noopener noreferrer">76dd83e</a> (README) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/efba83097219f6bf291a36ef685d676a157d91b4" target="_blank" rel="noopener noreferrer">efba830</a> (guide Debian, mode deux machines)</li>
+        <li>Mode d'emploi complet : <a href="https://github.com/aymen68212-create/SAE-3.02#readme" target="_blank" rel="noopener noreferrer">README du dépôt ↗</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 03 RT1 ══ -->
+  <section class="sae-section" id="rt1">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 03 — Compétence</div>
+      <h2 class="section-title reveal">Administrer les réseaux <em>et l'Internet</em></h2>
+      <p class="txt reveal"><span class="comp-pill green">RT1 — Administrer · Niveau 2</span></p>
+      <p class="txt reveal"><strong>Contexte.</strong> Nous étions en binôme, en alternance, avec peu de créneaux en commun. Le travail devait rester partagé sur un dépôt Git public, et chacun devait pouvoir expliquer le code à l'oral.</p>
+
+      <div class="comp-grid one">
+        <div class="comp-card reveal">
+          <div class="comp-ac">AC21.06</div>
+          <div class="comp-title">Travailler en équipe pour développer ses compétences professionnelles</div>
+          <div class="comp-desc">Nous nous sommes répartis le travail par fichiers (moi l'interface, Adam le serveur et la base), et chacun commitait sa propre partie. Nous avions fixé des règles Git : jamais de <code>git add .</code>, toujours <code>git pull --rebase</code> avant de pousser, jamais de <code>push --force</code>. J'ai rédigé les relevés de décisions hebdomadaires (sessions, tâches, répartition). Avant l'oral, nous nous sommes partagé la révision du code, avec un socle commun : sockets, threads, PyQt et déploiement.</div>
+        </div>
+      </div>
+
+      <div class="sub-title reveal">Description réflexive</div>
+      <div class="reflexion-block reveal">
+        <p>La répartition par fichiers nous a évité les conflits Git, mais elle a un coût. À l'oral, chacun connaissait bien sa partie et moins bien celle de l'autre. C'est en partie pour ça que nous avons « tourné autour » sur les threads, qui touchent à la fois au serveur d'Adam et à mon interface. La veille de la recette, nous avons refait le déploiement ensemble sur deux VM. C'est cette répétition qui nous a permis de déployer notre projet sans problème le jour J.</p>
+        <p>Pour un prochain projet, je garderais la répartition par fichiers, mais avec une revue croisée : chacun relit et explique un fichier de l'autre avant de le fusionner.</p>
+      </div>
+
+      <div class="sub-title reveal">Traces et preuves vérifiables</div>
+      <ul class="trace-list reveal">
+        <li>Historique complet, avec l'auteur de chaque commit : <a href="https://github.com/aymen68212-create/SAE-3.02/commits/main" target="_blank" rel="noopener noreferrer">github.com/aymen68212-create/SAE-3.02/commits/main ↗</a></li>
+        <li>Bilan du projet rédigé par Adam : <a href="https://github.com/aymen68212-create/SAE-3.02/blob/main/Bilan_Projet.pdf" target="_blank" rel="noopener noreferrer">Bilan_Projet.pdf ↗</a></li>
+        <li>Fig. 6 ci-dessus : dépôt public commun avec les livrables à la racine.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 04 RT2 ══ -->
+  <section class="sae-section" id="rt2">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 04 — Compétence</div>
+      <h2 class="section-title reveal">Connecter les entreprises <em>et les usagers</em></h2>
+      <p class="txt reveal"><span class="comp-pill red">RT2 — Connecter · Niveau 2</span></p>
+      <p class="txt reveal"><strong>Contexte.</strong> Nous avons écrit le cahier des charges en septembre 2026, avant d'avoir codé quoi que ce soit. Plusieurs choix se sont révélés faux ou trop ambitieux en cours de route, et il a fallu les remettre en question.</p>
+
+      <div class="comp-grid one">
+        <div class="comp-card reveal">
+          <div class="comp-ac">AC22.05</div>
+          <div class="comp-title">Capacité à questionner un cahier des charges RT</div>
+          <div class="comp-desc">Voici les points du cahier des charges que nous avons remis en cause, et pourquoi.</div>
+        </div>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table class="split-table">
+          <thead><tr><th>Cahier des charges</th><th>Ce que nous avons fait</th></tr></thead>
+          <tbody>
+            <tr><td>Architecture « locale (localhost) »</td><td>Nous avons ajouté un mode deux machines (<code>SAE_ECOUTE</code> / <code>SAE_HOTE</code>), parce que la recette se faisait sur deux VM Debian.</td></tr>
+            <tr><td>« Chaque composant (ambulance, feux, autres véhicules) est dans un thread indépendant »</td><td>Ce point s'est révélé inutile pour les véhicules : ils sont animés par le <code>QTimer</code>. Les threads sont réservés aux opérations réseau bloquantes et à la mission. C'était justement la question du prof à l'oral.</td></tr>
+            <tr><td>Scénarios « rond-point » et « obstacle »</td><td>Abandonnés, conformément à notre priorisation MoSCoW, au profit du couloir vert et du trajet aller-retour.</td></tr>
+            <tr><td>Python 3.11, Windows 11</td><td>Développé sous Windows, mais livré et testé sous Debian 13 (Python 3.13) avec un environnement virtuel, puisque le déploiement final se faisait là-dessus.</td></tr>
+            <tr><td>Coût humain « environ 30 heures »</td><td>Au moins 75 h à deux selon notre propre estimation. Nous avions nettement sous-estimé le temps des tests et de la documentation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-title reveal">Description réflexive</div>
+      <div class="reflexion-block reveal">
+        <p>Avant cette SAÉ, je voyais le cahier des charges comme un document qu'on écrit une fois puis qu'on suit. Ici, l'écart le plus utile à analyser est celui sur les threads : nous avions écrit « un thread par composant » sans savoir pourquoi on en aurait besoin. En pratique, un thread ne sert que lorsqu'une opération bloque, comme attendre un client ou attendre des données. Aujourd'hui, j'écrirais une exigence technique en précisant son besoin, pas seulement l'outil.</p>
+      </div>
+
+      <div class="sub-title reveal">Traces et preuves vérifiables</div>
+      <ul class="trace-list reveal">
+        <li>Extraits du cahier des charges, cités dans le tableau ci-dessus (document rendu sur Moodle en septembre 2026).</li>
+        <li>Mode deux machines documenté dans le <a href="https://github.com/aymen68212-create/SAE-3.02#readme" target="_blank" rel="noopener noreferrer">README ↗</a> et prouvé par les figures 2 à 4 (deux adresses IP différentes).</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 05 IA ══ -->
+  <section class="sae-section" id="ia">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 05 — Honnêteté intellectuelle</div>
+      <h2 class="section-title reveal">Usage de <em>l'IA</em></h2>
+      <div class="ia-box reveal">
+        <p>Nous avons utilisé une IA générative (Claude), et tout est déclaré dans l'<a href="https://github.com/aymen68212-create/SAE-3.02/blob/main/IAGraphie.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">IAGraphie ↗</a>, avec des prompts réels et leur auteur. Elle a produit l'essentiel du <strong>dessin</strong> (décor, voitures, courbes de Bézier des trajets), les valeurs numériques de la carte et la majorité des tests. Les classes, les sockets, les threads, le format des messages et la répartition des fichiers ont été écrits ou décidés par nous, avec l'IA en appui sur certaines fonctions.</p>
+        <p>Ma partie, l'interface, est celle où l'IA a le plus contribué. Je l'assume : mon travail a surtout consisté à concevoir le découpage, à écrire les classes de base, à tester et corriger le rendu, et à documenter. L'oral m'a montré la limite : un code que l'on n'a pas écrit soi-même doit quand même pouvoir être expliqué précisément. C'est ce que j'ai retravaillé après coup, notamment sur les threads.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 06 ENGLISH ══ -->
+  <section class="sae-section" id="english">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 06 — English summary</div>
+      <h2 class="section-title reveal">Project <em>overview</em></h2>
+      <div class="english-box reveal">
+        <div class="english-flag">English summary</div>
+        <p>SAÉ 3.02 was a two-person project to build a communicating application in Python. An ambulance client sends its position to a TCP server, which switches the traffic lights of a real Colmar crossroads to green when the siren's sound wave reaches them. A second client receives these orders and updates the PyQt5 map, and every event is stored in a MariaDB database. I was in charge of the graphical interface, the traffic simulation, the replay button and the documentation. I also deployed the application on two Debian virtual machines in bridged mode.</p>
+        <p>The most valuable lesson came from the oral exam. I could not clearly explain why we used threads. The precise answer is that threads are only needed for blocking network calls (<em>accept</em> and <em>recv</em>), while the cars are animated by a Qt timer. Working with generative AI, which we fully declared, also showed me that I must be able to explain every line I deliver, not just make it work.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 07 BILAN ══ -->
+  <section class="sae-section" id="bilan">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 07 — Bilan</div>
+      <h2 class="section-title reveal">Ce que je <em>retiens</em></h2>
+      <div class="reflexion-block reveal">
+        <p><strong>Points forts.</strong> L'application fonctionne sur deux machines, notre déploiement le jour de la recette a réussi du premier coup, et l'exercice PyQt de la soutenance s'est bien passé.</p>
+        <p><strong>Points à améliorer.</strong> Je dois être plus précis à l'oral, en partant du code (« ici, ligne X, ce thread attend <code>recv()</code> ») plutôt que de rester général. Je dois aussi mieux maîtriser les parties produites avec l'IA avant de les livrer.</p>
+        <p><strong>Pour mon parcours Cybersécurité.</strong> Écrire moi-même un client et un serveur TCP m'aide à comprendre ce que je surveillerai plus tard : ports ouverts, écoute sur <code>0.0.0.0</code>, identifiants en clair dans des variables d'environnement. Ce dernier point serait à sécuriser dans une vraie application.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="sae-footer">
+    <a href="index.html#projets" class="btn-secondary">← Retour aux projets</a>
+    <span class="sae-footer-copy">Aymen Mrizel — BUT R&amp;T IUT Colmar — 2026</span>
+    <a href="index.html#contact" class="btn-secondary">Contact →</a>
+  </footer>
+  <script src="Script.js"></script>
+</body>
+</html>

@@ -60,10 +60,11 @@ const COMMANDS = {
   <span class="t-green">projects</span>   — mes projets
   <span class="t-green">contact</span>    — me contacter
   <span class="t-green">clear</span>      — effacer le terminal
-  <span class="t-green">alternance</span> — recherche d'alternance`,
+  <span class="t-green">alternance</span> — mon alternance`,
 
   whoami: `<span class="t-gold">Aymen Mrizel</span>
-Étudiant B.U.T. Réseaux & Télécommunications — IUT Colmar
+Étudiant en 2e année B.U.T. Réseaux & Télécommunications — IUT Colmar
+Parcours Cybersécurité — en alternance (FA)
 Représentant de promotion — Passionné cybersécurité & IA
 <span class="t-muted">Lutterbach → Colmar quotidiennement depuis 2025</span>`,
 
@@ -75,13 +76,14 @@ Représentant de promotion — Passionné cybersécurité & IA
   Supports de transmission, mesures RSSI
 
 <span class="t-gold">── RT3 : Créer des outils R&T ──</span>
-  Python, Django, MariaDB, n8n, PowerShell, HTML/CSS`,
+  Python (PyQt5, sockets, threads), Django, MariaDB, n8n, PowerShell, HTML/CSS`,
 
   projects: `<span class="t-gold">── Projets SAÉ ──</span>
   <span class="t-green">SAÉ 1.02</span>  — Architecture réseau EVE-NG (RT1)
   <span class="t-green">SAÉ 1.03</span>  — HeatMaps Wi-Fi UHA (RT2)
   <span class="t-green">SAÉ 1.05</span>  — Outil analyse disque Python (RT3)
   <span class="t-green">SAÉ 2.03</span>  — Application Drive Django (RT3)
+  <span class="t-green">SAÉ 3.02</span>  — Simulation ambulance client/serveur (RT3)
   <span class="t-green">Agent IA</span>  — Automatisation n8n (RT3)`,
 
   contact: `<span class="t-gold">── Contact ──</span>
@@ -89,10 +91,9 @@ Représentant de promotion — Passionné cybersécurité & IA
   GitHub  : github.com/aymen68212-create
   LinkedIn: linkedin.com/in/aymen-mrizel-6b898a3b0`,
 
-  alternance: `<span class="t-gold">── Recherche d'alternance ──</span>
-  Disponible pour la rentrée 2026/27
-  Orientation : Réseaux & Cybersécurité
-  Candidature en cours : Électricité de Strasbourg (ÉS)
+  alternance: `<span class="t-gold">── Alternance ──</span>
+  Apprenti technicien informatique — Mairie de Kingersheim
+  Depuis octobre 2026 — BUT R&T parcours Cybersécurité (FA)
   <span class="t-green">→ Voir mon CV ou me contacter directement</span>`,
 
   clear: "__CLEAR__",

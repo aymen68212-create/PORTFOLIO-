@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SAÉ 2.03 — Drive Django | Aymen Mrizel</title>
   <meta name="description" content="Portfolio SAÉ 2.03 — Application web Drive supermarché avec Django, MariaDB et déploiement sur VMs Debian." />
-  <meta name="theme-color" content="#040c15" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23040c15'/><text x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='15' fill='%2300d4ff'>AM</text></svg>" />
+  <meta name="theme-color" content="#FAFAF8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23FAFAF8'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='14' fill='%23B8952A'>AM</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 
   <style>
@@ -303,16 +303,23 @@
     }
     .ssh-banner p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.7; }
   </style>
+
+  <style>
+    /* Harmonisation avec la palette du site (anciennes variables du thème sombre) */
+    :root{--cyan:var(--gold);--purple:var(--red);--blue:var(--green);--border-bright:var(--border-br);}
+    .tag.accent{background:var(--gold-pale);border-color:var(--gold-glow);color:var(--gold);}
+    .sae-hero h1{font-family:var(--font-serif);font-weight:600;letter-spacing:0;}
+  </style>
 </head>
 <body>
 
   <!-- ── NAV ── -->
   <nav>
-    <a href="index.html" class="nav-logo">AM<span>.</span>portfolio</a>
+    <a href="index.html" class="nav-logo">Aymen<span>.</span></a>
     <ul class="nav-links">
       <li><a href="index.html#parcours">Parcours</a></li>
       <li><a href="index.html#competences">Compétences</a></li>
-      <li><a href="Projets.html" class="active">Projets</a></li>
+      <li><a href="index.html#projets" class="active">Projets</a></li>
       <li><a href="index.html#contact">Contact</a></li>
     </ul>
     <a href="Mon%20CV.pdf" class="nav-cv" target="_blank" rel="noopener noreferrer">↓ CV</a>
@@ -323,7 +330,7 @@
     <a href="index.html">Accueil</a>
     <a href="index.html#parcours">Parcours</a>
     <a href="index.html#competences">Compétences</a>
-    <a href="Projets.html">Projets</a>
+    <a href="index.html#projets">Projets</a>
     <a href="index.html#contact">Contact</a>
     <a href="Mon%20CV.pdf" target="_blank" rel="noopener noreferrer">↓ Télécharger CV</a>
   </div>
@@ -333,7 +340,7 @@
     <div class="sae-hero-inner">
       <div class="sae-breadcrumb">
         <a href="index.html">Accueil</a><span>/</span>
-        <a href="Projets.html">Projets</a><span>/</span>
+        <a href="index.html#projets">Projets</a><span>/</span>
         <span>SAÉ 2.03</span>
       </div>
       <div class="sae-badge">SAÉ 2.03 — Développement Web</div>
@@ -355,7 +362,7 @@
       <div class="sae-meta-grid">
         <div class="sae-meta-item">
           <span class="sae-meta-label">Compétence BUT R&T</span>
-          <span class="sae-meta-value">RT3 — Administrer les systèmes</span>
+          <span class="sae-meta-value">RT3 — Créer des outils et applications informatiques pour les R&amp;T</span>
         </div>
         <div class="sae-meta-item">
           <span class="sae-meta-label">Groupe</span>
@@ -645,38 +652,33 @@
     <div class="sae-section-inner">
       <div class="section-label reveal">// 06 — Compétences</div>
       <h2 class="section-title reveal">Acquisition de <em>compétences</em></h2>
-      <p class="section-sub reveal">Compétences du référentiel BUT R&T validées et progression démontrée.</p>
+      <p class="section-sub reveal">Apprentissages critiques visés — intitulés cités mot pour mot du référentiel national du BUT R&amp;T (niveau 1).</p>
 
       <div class="competences-grid">
         <div class="competence-card reveal">
-          <div class="competence-ac">AC0311</div>
-          <div class="competence-title">Concevoir un modèle de données</div>
-          <div class="competence-desc">Schéma relationnel à 5 tables sur draw.io avec clés primaires, étrangères et relation N–N via table de jonction.</div>
+          <div class="competence-ac">RT3 — AC0315</div>
+          <div class="competence-title">« Choisir les mécanismes de gestion de données adaptés au développement de l'outil »</div>
+          <div class="competence-desc">Schéma relationnel à 5 tables sur draw.io (clés primaires, étrangères, relation N–N via une table de jonction). Sous-total et coût total calculés à la volée en Python, sans redondance en base.</div>
         </div>
         <div class="competence-card reveal">
-          <div class="competence-ac">AC0312</div>
-          <div class="competence-title">Implémenter un CRUD complet</div>
-          <div class="competence-desc">3 CRUD complets (Produits, Clients, Lignes de commande) avec Django ORM, ModelForm et gestion des ForeignKey.</div>
+          <div class="competence-ac">RT3 — AC0314</div>
+          <div class="competence-title">« Connaître l'architecture et les technologies d'un site Web »</div>
+          <div class="competence-desc">3 CRUD complets (Produits, Clients, Lignes de commande) avec l'ORM Django, ModelForm et gestion des ForeignKey.</div>
         </div>
         <div class="competence-card reveal">
-          <div class="competence-ac">AC0313</div>
-          <div class="competence-title">Traitement de fichiers de données</div>
-          <div class="competence-desc">Import CSV avec <code style="color:var(--cyan);font-family:var(--font-mono);font-size:0.8em;">csv.DictReader</code>, décodage UTF-8, gestion d'erreurs et compteur d'insertions réussies.</div>
+          <div class="competence-ac">RT3 — AC0313</div>
+          <div class="competence-title">« Traduire un algorithme, dans un langage et pour un environnement donné »</div>
+          <div class="competence-desc">Import CSV avec <code style="color:var(--cyan);font-family:var(--font-mono);font-size:0.8em;">csv.DictReader</code>, décodage UTF-8, gestion des erreurs et compteur d'insertions réussies.</div>
         </div>
         <div class="competence-card reveal">
-          <div class="competence-ac">AC0314</div>
-          <div class="competence-title">Logique métier sans redondance BDD</div>
-          <div class="competence-desc">Calcul du sous-total et du coût total via méthodes Python — valeurs calculées à la volée, aucune redondance en base.</div>
+          <div class="competence-ac">RT3 — AC0311</div>
+          <div class="competence-title">« Utiliser un système informatique et ses outils »</div>
+          <div class="competence-desc">Déploiement Django sur VM Debian via SSH : Gunicorn en service systemd, Nginx en reverse proxy, résolution des problèmes de dépendances système.</div>
         </div>
         <div class="competence-card reveal">
-          <div class="competence-ac">AC0315</div>
-          <div class="competence-title">Déploiement application web</div>
-          <div class="competence-desc">Déploiement Django sur VM Debian via SSH — Gunicorn en service systemd, Nginx en reverse proxy, résolution des problèmes de dépendances système.</div>
-        </div>
-        <div class="competence-card reveal">
-          <div class="competence-ac">AC0316</div>
-          <div class="competence-title">Travail collaboratif avec Git</div>
-          <div class="competence-desc">Gestion du repo partagé, résolution du conflit de fusion entre modèles incompatibles, synchronisation continue avec l'équipe.</div>
+          <div class="competence-ac">RT3 — AC0316</div>
+          <div class="competence-title">« S'intégrer dans un environnement propice au développement et au travail collaboratif »</div>
+          <div class="competence-desc">Dépôt partagé sur GitHub, résolution du conflit de migration entre modèles incompatibles, synchronisation continue avec l'équipe.</div>
         </div>
       </div>
 
@@ -758,7 +760,7 @@
 
   <!-- ── FOOTER ── -->
   <footer class="sae-footer">
-    <a href="Projets.html" class="btn-secondary">← Retour aux projets</a>
+    <a href="index.html#projets" class="btn-secondary">← Retour aux projets</a>
     <span class="sae-footer-copy">Aymen Mrizel — BUT R&T IUT Colmar — 2026</span>
     <a href="index.html#contact" class="btn-secondary">Contact →</a>
   </footer>
