@@ -91,6 +91,15 @@
     .toc{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.4rem;}
     .toc a{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-sub);border:1px solid var(--border);background:var(--card);padding:5px 10px;border-radius:4px;letter-spacing:0.04em;transition:border-color .2s,color .2s;}
     .toc a:hover{border-color:var(--gold);color:var(--gold);}
+    .msg-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0.6rem;margin-top:1.2rem;}
+    @media(max-width:700px){.msg-flow{grid-template-columns:1fr;}}
+    .msg-step{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:0.9rem;}
+    .msg-step .n{font-family:var(--font-mono);font-size:0.58rem;color:var(--gold);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.35rem;}
+    .msg-step .d{font-size:0.76rem;color:var(--text-muted);line-height:1.55;}
+    .msg-json{font-family:var(--font-mono);font-size:0.78rem;background:var(--bg3);border:1px solid var(--border-br);border-radius:var(--radius);padding:0.8rem 1rem;margin-top:1rem;color:var(--text);overflow-x:auto;white-space:nowrap;}
+    .level{font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;white-space:nowrap;}
+    .level.ok{background:var(--green-pale);color:var(--green);border:1px solid rgba(26,92,42,0.25);}
+    .level.mid{background:var(--gold-pale);color:var(--gold);border:1px solid var(--gold-glow);}
     .sae-footer{padding:50px 5vw;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;z-index:1;background:var(--bg2);}
     .sae-footer-copy{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);}
   </style>
@@ -130,7 +139,7 @@
         <div class="sae-meta-item"><span class="sae-meta-label">Dépôt public</span><span class="sae-meta-value"><a href="https://github.com/aymen68212-create/SAE-3.02" target="_blank" rel="noopener noreferrer">github.com/aymen68212-create/SAE-3.02 ↗</a></span></div>
       </div>
       <div class="toc" role="navigation" aria-label="Sommaire">
-        <a href="#contexte">01 Contexte</a><a href="#rt3">02 RT3 — Programmer</a><a href="#rt1">03 RT1 — Équipe</a><a href="#rt2">04 RT2 — Cahier des charges</a><a href="#ia">05 Usage de l'IA</a><a href="#english">06 English</a><a href="#bilan">07 Bilan</a>
+        <a href="#contexte">01 Contexte</a><a href="#rt3">02 RT3 — Programmer</a><a href="#rt1">03 RT1 — Équipe</a><a href="#rt2">04 RT2 — Cahier des charges</a><a href="#autoeval">05 Auto-évaluation</a><a href="#ia">06 Usage de l'IA</a><a href="#english">07 English</a><a href="#bilan">08 Bilan</a>
       </div>
     </div>
   </div>
@@ -175,6 +184,7 @@
       <div class="section-label reveal">// 02 — Compétence principale</div>
       <div class="comp-head reveal"><h2 class="section-title">Créer des outils et applications <em>informatiques pour les R&amp;T</em></h2></div>
       <p class="txt reveal"><span class="comp-pill">RT3 — Programmer · Niveau 2 « Développer une application R&amp;T »</span></p>
+      <p class="txt reveal"><strong>Contexte.</strong> C'est la compétence au cœur de la SAÉ : livrer une application communicante qui fonctionne sur deux machines, dans un dépôt public commenté, et pouvoir en expliquer le code à l'oral. Ma situation : j'avais déjà fait du Python et du PyQt5 en 1re année (SAÉ 1.05), mais jamais de sockets ni de threads dans un vrai projet.</p>
 
       <div class="sub-title reveal">Apprentissages critiques ciblés (cités du référentiel)</div>
       <div class="comp-grid">
@@ -203,8 +213,58 @@
       <div class="sub-title reveal">Description réflexive</div>
       <div class="reflexion-block reveal">
         <p><strong>Ce que j'ai fait et comment.</strong> Au départ, la carte tenait dans un seul gros fichier. Je l'ai découpée en modules (décor, véhicules, lit du patient), puis j'ai ajouté les fonctionnalités une par une, chacune dans un petit commit lisible. J'ai testé chaque étape en relançant la simulation, puis sur deux VM Debian en accès par pont avant le rendu.</p>
-        <p><strong>Ce que j'ai vraiment appris, grâce à une question de l'oral.</strong> Le prof nous a demandé où étaient nos threads et s'ils étaient nécessaires pour les voitures. J'ai répondu de façon floue (« une tâche par classe »), alors que la réponse précise est dans notre code. Les voitures et l'ambulance sont animées par le <code>QTimer</code> de Qt, pas par des threads. Les threads existent parce que <code>accept()</code> et <code>recv()</code> sont <strong>bloquants</strong> : le serveur ouvre un thread par client, le client infrastructure écoute dans son propre thread, et la mission de l'ambulance tourne à part pour ne pas geler la fenêtre. Ces threads ne dessinent jamais : ils modifient des attributs, protégés par un <code>Lock</code>, que le timer relit. Je sais maintenant expliquer ce choix en une phrase, et c'est ce qui m'avait manqué à l'oral.</p>
+        <p><strong>Ce que j'ai vraiment appris, grâce à une question de l'oral.</strong> Le prof nous a demandé où étaient nos threads et s'ils étaient nécessaires pour les voitures. J'ai répondu de façon floue (« une tâche par classe »), alors que la réponse précise est dans notre code. Les voitures n'ont pas de thread : elles avancent à chaque tick du <code>QTimer</code> de Qt. Un thread n'est utile que pour un code qui <strong>bloque</strong> : <code>accept()</code> et <code>recv()</code> attendent le réseau, et la mission de l'ambulance enchaîne des <code>time.sleep()</code> et des envois. C'est pour ça que l'ambulance est le seul véhicule à avoir son thread, comme le prof l'avait remarqué. Ces threads ne dessinent jamais : ils modifient des attributs (protégés par un <code>Lock</code> pour la liste des ondes) que le timer relit. Le tableau ci-dessous est la réponse que j'aurais dû donner.</p>
       </div>
+
+      <div class="sub-title reveal">Qui tourne dans quel thread (vérifié dans le code)</div>
+      <div class="table-wrap reveal">
+        <table class="split-table">
+          <thead><tr><th>Fil d'exécution</th><th>Rôle et raison d'exister</th></tr></thead>
+          <tbody>
+            <tr><td>Thread principal Qt</td><td>Boucle d'événements de la fenêtre. Le <code>QTimer</code> (25 ms) fait avancer les voitures, met à jour le bouton Rejouer et redessine la carte. Aucune attente bloquante ici, sinon la fenêtre gèle.</td></tr>
+            <tr><td>Thread serveur</td><td><code>accept()</code> bloque en attendant un client (<a href="https://github.com/aymen68212-create/SAE-3.02/blob/79d82050dcf49507249a9f330e5d6c50dee053db/server/server.py#L65-L82" target="_blank" rel="noopener noreferrer">server.py L65-82</a>).</td></tr>
+            <tr><td>1 thread par client</td><td><code>recv()</code> bloque en attendant les messages de ce client. Un client lent ne bloque pas les autres.</td></tr>
+            <tr><td>Thread de supervision</td><td>Recalcule les feux toutes les 30 ms (<code>time.sleep(0.03)</code>) et envoie les changements.</td></tr>
+            <tr><td>Thread infrastructure</td><td>Côté client : <code>recv()</code> bloque en attendant les ordres « feu » du serveur.</td></tr>
+            <tr><td>Thread de mission</td><td>L'ambulance : boucle de positions avec <code>time.sleep()</code> et envois réseau. Un verrou empêche deux missions à la fois.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-title reveal">Un message, de bout en bout (AC23.03)</div>
+      <p class="txt reveal">Voici un vrai message reçu par la VM client pendant mes tests (Fig. 2). Il fait une ligne de JSON, et le retour à la ligne <code>\n</code> sert de séparateur, car TCP transporte un flux d'octets sans frontière entre les messages.</p>
+      <div class="msg-json reveal">{"type": "feu", "id": "sud_droite", "etat": "vert"}\n</div>
+      <div class="msg-flow reveal">
+        <div class="msg-step"><div class="n">1 · Ambulance</div><div class="d">Envoie sa position et ses ondes : <code>json.dumps(message) + "\n"</code> puis <code>sendall()</code>.</div></div>
+        <div class="msg-step"><div class="n">2 · Serveur</div><div class="d">Accumule les octets, découpe sur <code>\n</code>, applique la règle des feux, enregistre l'événement en base.</div></div>
+        <div class="msg-step"><div class="n">3 · Serveur → infra</div><div class="d">Envoie l'ordre « feu » ci-dessus à chaque client infrastructure connecté.</div></div>
+        <div class="msg-step"><div class="n">4 · Infrastructure</div><div class="d">Découpe sur <code>\n</code>, met à jour l'état du feu, et la carte le redessine au tick suivant.</div></div>
+      </div>
+      <div class="code-block reveal">    def lire_messages(self, connexion):
+        &quot;&quot;&quot;Lit une connexion et produit les messages JSON reçus.
+
+        Args:
+            connexion: socket du client.
+
+        Yields:
+            Chaque message décodé (dictionnaire), jusqu&#x27;à la fermeture de la connexion.
+        &quot;&quot;&quot;
+        # Protocole : un message JSON par ligne ; on accumule les octets reçus jusqu&#x27;au retour à la ligne.
+        tampon = &quot;&quot;
+        while True:
+            try:
+                donnees = connexion.recv(4096)
+            except OSError:
+                return
+            if not donnees:
+                return
+            tampon += donnees.decode()
+            while &quot;\n&quot; in tampon:
+                ligne, tampon = tampon.split(&quot;\n&quot;, 1)
+                if ligne.strip():
+                    yield json.loads(ligne)
+</div>
+      <p class="code-cap reveal"><code>server/server.py</code>, lignes 83 à 106, recopiées telles quelles depuis le dépôt : découpage du flux TCP en messages JSON côté serveur. <a href="https://github.com/aymen68212-create/SAE-3.02/blob/79d82050dcf49507249a9f330e5d6c50dee053db/server/server.py#L83-L106" target="_blank" rel="noopener noreferrer">voir ces lignes sur GitHub ↗</a></p>
 
       <div class="problems-list">
         <div class="problem-item reveal">
@@ -250,34 +310,54 @@
       </div>
       <p class="code-cap reveal" style="margin-top:0.8rem;">Figures 1 à 5 : tests réalisés chez moi sur deux VM Debian en accès par pont (serveur 192.168.1.41, client 192.168.1.230).</p>
 
-      <div class="code-block reveal"><span class="kw">def</span> <span class="fn">demarrer_mission</span>(carte, infrastructure_prete, verrou_mission, remettre_a_zero):
-    <span class="st">"""Démarre une mission dans un nouveau thread si aucune n'est en cours.
-    ...
+      <div class="code-block reveal">def demarrer_mission(carte, infrastructure_prete, verrou_mission, remettre_a_zero):
+    &quot;&quot;&quot;Démarre une mission dans un nouveau thread si aucune n&#x27;est en cours.
+
+    Args:
+        carte: fenêtre `Carte`.
+        infrastructure_prete: événement signalant que l&#x27;infrastructure est connectée.
+        verrou_mission: verrou empêchant deux missions simultanées.
+        remettre_a_zero: si vrai, la carte est réinitialisée avant le départ (rejeu).
+
     Returns:
         True si la mission a démarré, False si une mission était déjà en cours.
-    """</span>
-    <span class="kw">if not</span> verrou_mission.acquire(blocking=<span class="kw">False</span>):
-        <span class="kw">return False</span>
-    <span class="kw">if</span> remettre_a_zero:
+    &quot;&quot;&quot;
+    if not verrou_mission.acquire(blocking=False):
+        return False
+    if remettre_a_zero:
         carte.reinitialiser()
-    thread_ambulance = threading.Thread(target=lancer_mission,
-                                        args=(carte, infrastructure_prete, verrou_mission), daemon=<span class="kw">True</span>)
+    thread_ambulance = threading.Thread(target=lancer_mission, args=(carte, infrastructure_prete, verrou_mission), daemon=True)
     thread_ambulance.start()
-    <span class="kw">return True</span></div>
-      <p class="code-cap reveal">Extrait de <code>main.py</code> : bouton Rejouer, thread de mission et verrou non bloquant. Commit <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8b123d500b9ebe7a5d89b6ddb2b6a6c286680b39" target="_blank" rel="noopener noreferrer">8b123d5</a>.</p>
+    return True</div>
+      <p class="code-cap reveal"><code>main.py</code>, lignes 85 à 103, recopiées telles quelles depuis le dépôt : bouton Rejouer, thread de mission et verrou non bloquant, introduits dans mon commit <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8b123d500b9ebe7a5d89b6ddb2b6a6c286680b39" target="_blank" rel="noopener noreferrer">8b123d5</a>. <a href="https://github.com/aymen68212-create/SAE-3.02/blob/79d82050dcf49507249a9f330e5d6c50dee053db/main.py#L85-L103" target="_blank" rel="noopener noreferrer">voir ces lignes sur GitHub ↗</a></p>
 
-      <div class="code-block reveal"><span class="kw">class</span> <span class="fn">Vehicule</span>:
-    <span class="st">"""Véhicule qui suit un trajet à vitesse constante."""</span>
-    <span class="kw">def</span> <span class="fn">__init__</span>(self, trajet, couleur, id_feu=<span class="kw">None</span>, indice_ligne_arret=<span class="kw">None</span>):
-        <span class="st">"""Crée un véhicule immobile au début de son trajet."""</span>
-        self.trajet = trajet                        <span class="cm"># liste de points (x, y)</span>
-        self.indice = 0.0                           <span class="cm"># position sur le trajet</span>
+      <div class="code-block reveal">class Vehicule:
+    &quot;&quot;&quot;Véhicule qui suit un trajet à vitesse constante.
+
+    Attributes:
+        trajet: liste de points (x, y), un point par pixel parcouru.
+        indice: position (flottante) sur le trajet.
+        id_feu: feu à respecter, ou None.
+        indice_ligne_arret: indice du point de la ligne d&#x27;arrêt, ou None.
+        actif: le véhicule n&#x27;avance que s&#x27;il est actif.
+    &quot;&quot;&quot;
+    def __init__(self, trajet, couleur, id_feu=None, indice_ligne_arret=None):
+        &quot;&quot;&quot;Crée un véhicule immobile au début de son trajet.
+
+        Args:
+            trajet: liste de points (x, y).
+            couleur: `QColor` de la carrosserie.
+            id_feu: identifiant du feu à respecter, ou None.
+            indice_ligne_arret: indice du trajet où se trouve la ligne d&#x27;arrêt, ou None.
+        &quot;&quot;&quot;
+        self.trajet = trajet
+        self.indice = 0.0
         self.couleur = couleur
-        self.id_feu = id_feu                        <span class="cm"># feu à respecter, ou None</span>
+        self.id_feu = id_feu
         self.indice_ligne_arret = indice_ligne_arret
-        self.actif = <span class="kw">False</span>
-        self.visible = <span class="kw">True</span></div>
-      <p class="code-cap reveal">Extrait simplifié de <code>gui/circulation.py</code> (docstrings raccourcies, commentaires ajoutés pour la page) : classe <code>Vehicule</code>, sans thread, déplacée à chaque tick du <code>QTimer</code>. Commit <a href="https://github.com/aymen68212-create/SAE-3.02/commit/ecd9a654ead2ac73b8e4250ca5fdb5a979b69901" target="_blank" rel="noopener noreferrer">ecd9a65</a>.</p>
+        self.actif = False
+        self.visible = True</div>
+      <p class="code-cap reveal"><code>gui/circulation.py</code>, lignes 31 à 56, recopiées telles quelles depuis le dépôt : classe <code>Vehicule</code> (mon commit <a href="https://github.com/aymen68212-create/SAE-3.02/commit/ecd9a654ead2ac73b8e4250ca5fdb5a979b69901" target="_blank" rel="noopener noreferrer">ecd9a65</a>). Elle n'a pas de thread : elle est avancée par le timer. <a href="https://github.com/aymen68212-create/SAE-3.02/blob/79d82050dcf49507249a9f330e5d6c50dee053db/gui/circulation.py#L31-L56" target="_blank" rel="noopener noreferrer">voir ces lignes sur GitHub ↗</a></p>
 
       <ul class="trace-list reveal">
         <li>Découpage de l'interface : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/50a0c34f8dc546ece8bf734a99198d24b5920d57" target="_blank" rel="noopener noreferrer">50a0c34</a> (décor) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8593a8ac306e656e8a9426e29a075b0eec93de97" target="_blank" rel="noopener noreferrer">8593a8a</a> (véhicules) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/40296229d8f2b7bbb54f83a8046258d73ee68d66" target="_blank" rel="noopener noreferrer">4029622</a> et <a href="https://github.com/aymen68212-create/SAE-3.02/commit/4ce6c58dd0500530d608fe52c84c11e94dcaef9c" target="_blank" rel="noopener noreferrer">4ce6c58</a> (lit du patient)</li>
@@ -286,6 +366,7 @@
         <li>Réinitialisation et rejeu : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/27ea52bde8c89b24e41e34d7577ae60ee9e297e4" target="_blank" rel="noopener noreferrer">27ea52b</a> · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/8b123d500b9ebe7a5d89b6ddb2b6a6c286680b39" target="_blank" rel="noopener noreferrer">8b123d5</a></li>
         <li>Documentation et déploiement : <a href="https://github.com/aymen68212-create/SAE-3.02/commit/2bd77d38a586a543544ebaee8b7ad3f5c779cb21" target="_blank" rel="noopener noreferrer">2bd77d3</a> (requirements.txt) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/76dd83eee43af56d61f270b51b4624243e6aa27b" target="_blank" rel="noopener noreferrer">76dd83e</a> (README) · <a href="https://github.com/aymen68212-create/SAE-3.02/commit/efba83097219f6bf291a36ef685d676a157d91b4" target="_blank" rel="noopener noreferrer">efba830</a> (guide Debian, mode deux machines)</li>
         <li>Mode d'emploi complet : <a href="https://github.com/aymen68212-create/SAE-3.02#readme" target="_blank" rel="noopener noreferrer">README du dépôt ↗</a></li>
+        <li>67 tests unitaires (feux, ondes, trajets, réseau, circulation, carte) : <a href="https://github.com/aymen68212-create/SAE-3.02/tree/main/tests" target="_blank" rel="noopener noreferrer">dossier tests/ ↗</a>. Ils ont été écrits surtout par Adam et avec l'IA. Moi, je les ai lancés et adaptés quand j'ai modifié la règle des feux (commits 3e72008 et ff0e9bf).</li>
       </ul>
     </div>
   </section>
@@ -311,7 +392,8 @@
       <div class="sub-title reveal">Description réflexive</div>
       <div class="reflexion-block reveal">
         <p>La répartition par fichiers nous a évité les conflits Git, mais elle a un coût. À l'oral, chacun connaissait bien sa partie et moins bien celle de l'autre. C'est en partie pour ça que nous avons « tourné autour » sur les threads, qui touchent à la fois au serveur d'Adam et à mon interface. La veille de la recette, nous avons refait le déploiement ensemble sur deux VM. C'est cette répétition qui nous a permis de déployer notre projet sans problème le jour J.</p>
-        <p>Pour un prochain projet, je garderais la répartition par fichiers, mais avec une revue croisée : chacun relit et explique un fichier de l'autre avant de le fusionner.</p>
+        <p><strong>Notre point faible : les relevés hebdomadaires.</strong> Nous les avons tenus sérieusement pour les quatre premières semaines, puis délaissés à partir du 2 octobre, pendant la période d'alternance. Pour la suite, nous l'indiquons simplement en renvoyant à l'historique GitHub. Nous les avions sous-estimés, alors que ce sont eux qui prouvent l'organisation d'une équipe. C'est la première chose que je changerais.</p>
+        <p>Pour un prochain projet, je garderais la répartition par fichiers, mais avec une revue croisée (chacun relit et explique un fichier de l'autre) et un relevé court chaque semaine, même pendant l'alternance.</p>
       </div>
 
       <div class="sub-title reveal">Traces et preuves vérifiables</div>
@@ -320,6 +402,10 @@
         <li>Bilan du projet rédigé par Adam : <a href="https://github.com/aymen68212-create/SAE-3.02/blob/main/Bilan_Projet.pdf" target="_blank" rel="noopener noreferrer">Bilan_Projet.pdf ↗</a></li>
         <li>Fig. 6 ci-dessus : dépôt public commun avec les livrables à la racine.</li>
       </ul>
+      <div class="img-card reveal" style="margin-top:1.2rem;">
+        <a href="sae302-releve-hebdo.png" target="_blank" rel="noopener noreferrer"><img src="sae302-releve-hebdo.png" alt="Relevés de décisions hebdomadaires des semaines 1 à 4" loading="lazy" /></a>
+        <div class="img-card-cap"><b>Fig. 7</b> — Extrait de nos relevés de décisions hebdomadaires, semaines 1 à 4 (sessions, tâches, décisions, répartition), rédigés à la première personne. La dernière ligne reconnaît l'absence de relevé détaillé après le 2 octobre. Cliquer pour agrandir.</div>
+      </div>
     </div>
   </section>
 
@@ -347,8 +433,10 @@
           <tbody>
             <tr><td>Architecture « locale (localhost) »</td><td>Nous avons ajouté un mode deux machines (<code>SAE_ECOUTE</code> / <code>SAE_HOTE</code>), parce que la recette se faisait sur deux VM Debian.</td></tr>
             <tr><td>« Chaque composant (ambulance, feux, autres véhicules) est dans un thread indépendant »</td><td>Ce point s'est révélé inutile pour les véhicules : ils sont animés par le <code>QTimer</code>. Les threads sont réservés aux opérations réseau bloquantes et à la mission. C'était justement la question du prof à l'oral.</td></tr>
-            <tr><td>Scénarios « rond-point » et « obstacle »</td><td>Abandonnés, conformément à notre priorisation MoSCoW, au profit du couloir vert et du trajet aller-retour.</td></tr>
+            <tr><td>Rétroplanning : scénarios 2 « rond-point » et 3 « obstacle »</td><td>Abandonnés, pour finir proprement le scénario 1 (couloir vert) et le trajet aller-retour, que le tableau MoSCoW classait en « Could have » et que nous avons réalisé.</td></tr>
+            <tr><td>« panneaux d'alerte dans l'interface graphique »</td><td>Non réalisés. Les ondes rouges autour de l'ambulance jouent ce rôle visuel. Je le note comme un écart assumé.</td></tr>
             <tr><td>Python 3.11, Windows 11</td><td>Développé sous Windows, mais livré et testé sous Debian 13 (Python 3.13) avec un environnement virtuel, puisque le déploiement final se faisait là-dessus.</td></tr>
+            <tr><td>Fiche nationale de la SAÉ : « authentifier les utilisateurs »</td><td>Pas fait : n'importe quel programme qui se connecte au port 5050 est accepté. Pour mon parcours Cyber, c'est l'écart le plus important. Les pistes sont détaillées dans le bilan.</td></tr>
             <tr><td>Coût humain « environ 30 heures »</td><td>Au moins 75 h à deux selon notre propre estimation. Nous avions nettement sous-estimé le temps des tests et de la documentation.</td></tr>
           </tbody>
         </table>
@@ -361,7 +449,7 @@
 
       <div class="sub-title reveal">Traces et preuves vérifiables</div>
       <ul class="trace-list reveal">
-        <li>Extraits du cahier des charges, cités dans le tableau ci-dessus (document rendu sur Moodle en septembre 2026).</li>
+        <li>Cahier des charges complet (2 pages), tel que rendu en septembre 2026 : <a href="CdC_SAE302.pdf" target="_blank" rel="noopener noreferrer">CdC_SAE302.pdf ↗</a>. Les passages cités dans le tableau sont aux §2.2, §3 et §4.2.</li>
         <li>Mode deux machines documenté dans le <a href="https://github.com/aymen68212-create/SAE-3.02#readme" target="_blank" rel="noopener noreferrer">README ↗</a> et prouvé par les figures 2 à 4 (deux adresses IP différentes).</li>
       </ul>
     </div>
@@ -369,10 +457,32 @@
 
   <div class="divider"></div>
 
-  <!-- ══ 05 IA ══ -->
+  <!-- ══ 05 AUTO-ÉVALUATION ══ -->
+  <section class="sae-section" id="autoeval">
+    <div class="sae-section-inner">
+      <div class="section-label reveal">// 05 — Auto-évaluation</div>
+      <h2 class="section-title reveal">Où j'en suis, <em>AC par AC</em></h2>
+      <div class="table-wrap reveal">
+        <table class="split-table">
+          <thead><tr><th>Apprentissage critique</th><th>Niveau</th><th>Justification</th></tr></thead>
+          <tbody>
+            <tr><td>AC23.02 — application à partir d'un cahier des charges</td><td><span class="level ok">Acquis</span></td><td>L'application livrée couvre les fonctionnalités prévues par le cahier des charges, avec des écarts justifiés en section 04, et fonctionne sur deux machines (Fig. 1 à 5).</td></tr>
+            <tr><td>AC23.03 — application client/serveur</td><td><span class="level mid">En cours → acquis</span></td><td>Je sais expliquer le protocole et le rôle de chaque thread (tableau ci-dessus). À l'oral, mon explication était encore floue : c'est corrigé, mais je ne l'ai pas encore prouvé devant un jury.</td></tr>
+            <tr><td>AC23.04 — système de gestion de données</td><td><span class="level mid">En cours</span></td><td>J'ai installé et administré MariaDB (base, utilisateur, droits), mais le code d'accès à la base a été écrit par Adam.</td></tr>
+            <tr><td>AC21.06 — travailler en équipe</td><td><span class="level mid">En cours</span></td><td>La répartition et les règles Git ont fonctionné, mais les relevés hebdomadaires ont été délaissés après le 2 octobre.</td></tr>
+            <tr><td>AC22.05 — questionner un cahier des charges</td><td><span class="level ok">Acquis</span></td><td>Sept écarts identifiés et justifiés par rapport au cahier des charges et à la fiche nationale (section 04).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ 06 IA ══ -->
   <section class="sae-section" id="ia">
     <div class="sae-section-inner">
-      <div class="section-label reveal">// 05 — Honnêteté intellectuelle</div>
+      <div class="section-label reveal">// 06 — Honnêteté intellectuelle</div>
       <h2 class="section-title reveal">Usage de <em>l'IA</em></h2>
       <div class="ia-box reveal">
         <p>Nous avons utilisé une IA générative (Claude), et tout est déclaré dans l'<a href="https://github.com/aymen68212-create/SAE-3.02/blob/main/IAGraphie.pdf" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">IAGraphie ↗</a>, avec des prompts réels et leur auteur. Elle a produit l'essentiel du <strong>dessin</strong> (décor, voitures, courbes de Bézier des trajets), les valeurs numériques de la carte et la majorité des tests. Les classes, les sockets, les threads, le format des messages et la répartition des fichiers ont été écrits ou décidés par nous, avec l'IA en appui sur certaines fonctions.</p>
@@ -386,12 +496,12 @@
   <!-- ══ 06 ENGLISH ══ -->
   <section class="sae-section" id="english">
     <div class="sae-section-inner">
-      <div class="section-label reveal">// 06 — English summary</div>
+      <div class="section-label reveal">// 07 — English summary</div>
       <h2 class="section-title reveal">Project <em>overview</em></h2>
       <div class="english-box reveal">
         <div class="english-flag">English summary</div>
         <p>SAÉ 3.02 was a two-person project to build a communicating application in Python. An ambulance client sends its position to a TCP server, which switches the traffic lights of a real Colmar crossroads to green when the siren's sound wave reaches them. A second client receives these orders and updates the PyQt5 map, and every event is stored in a MariaDB database. I was in charge of the graphical interface, the traffic simulation, the replay button and the documentation. I also deployed the application on two Debian virtual machines in bridged mode.</p>
-        <p>The most valuable lesson came from the oral exam. I could not clearly explain why we used threads. The precise answer is that threads are only needed for blocking network calls (<em>accept</em> and <em>recv</em>), while the cars are animated by a Qt timer. Working with generative AI, which we fully declared, also showed me that I must be able to explain every line I deliver, not just make it work.</p>
+        <p>The most valuable lesson came from the oral exam. I could not clearly explain why we used threads. The precise answer is that threads are only needed for blocking code: network calls (<em>accept</em> and <em>recv</em>) and the ambulance's mission loop, which sleeps between positions. The other cars are simply moved by a Qt timer. Working with generative AI, which we fully declared, also showed me that I must be able to explain every line I deliver, not just make it work.</p>
       </div>
     </div>
   </section>
@@ -401,12 +511,12 @@
   <!-- ══ 07 BILAN ══ -->
   <section class="sae-section" id="bilan">
     <div class="sae-section-inner">
-      <div class="section-label reveal">// 07 — Bilan</div>
+      <div class="section-label reveal">// 08 — Bilan</div>
       <h2 class="section-title reveal">Ce que je <em>retiens</em></h2>
       <div class="reflexion-block reveal">
         <p><strong>Points forts.</strong> L'application fonctionne sur deux machines, notre déploiement le jour de la recette a réussi du premier coup, et l'exercice PyQt de la soutenance s'est bien passé.</p>
         <p><strong>Points à améliorer.</strong> Je dois être plus précis à l'oral, en partant du code (« ici, ligne X, ce thread attend <code>recv()</code> ») plutôt que de rester général. Je dois aussi mieux maîtriser les parties produites avec l'IA avant de les livrer.</p>
-        <p><strong>Pour mon parcours Cybersécurité.</strong> Écrire moi-même un client et un serveur TCP m'aide à comprendre ce que je surveillerai plus tard : ports ouverts, écoute sur <code>0.0.0.0</code>, identifiants en clair dans des variables d'environnement. Ce dernier point serait à sécuriser dans une vraie application.</p>
+        <p><strong>Pour mon parcours Cybersécurité.</strong> Notre serveur écoute sur <code>0.0.0.0:5050</code>, accepte n'importe quel client sans l'authentifier et fait circuler des messages en clair. N'importe quelle machine du réseau pourrait donc envoyer un faux ordre « feu ». Dans une vraie application, je commencerais par trois mesures : authentifier chaque client (par exemple avec un jeton partagé dans le message d'identification), chiffrer les échanges avec TLS (module <code>ssl</code> de Python), et filtrer le port 5050 au pare-feu pour n'autoriser que les machines connues. Écrire moi-même le client et le serveur m'a fait comprendre concrètement ce que je devrai surveiller et protéger en entreprise.</p>
       </div>
     </div>
   </section>
